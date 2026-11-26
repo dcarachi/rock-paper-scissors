@@ -1,0 +1,43 @@
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    flex-flow: column wrap;
+    max-width: 476px;
+}
+
+.container {
+    display: flex;
+    flex-flow: column wrap;
+    justify-content: center;
+}
+
+table {
+    margin-bottom: 15px;
+    flex: 0 1 auto;
+}
+
+th, td {
+    padding: 15px;
+}
+
+th {
+    border: 2px solid gray;
+}
+
+td {
+    border: 1px solid gray;
+}
+
+form {
+    display: flex;
+    justify-content: space-evenly;
+}
+
+button {
+    padding: 5px 10px;
+}

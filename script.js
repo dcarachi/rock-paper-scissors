@@ -6,63 +6,133 @@ function getRandomInt(max) {
 
 function getComputerChoice() {
     switch (getRandomInt(3)) {
-        case 0: return "rock";
-        case 1: return "paper";
-        case 2: return "scissors";
+        case 0: return 'Rock';
+        case 1: return 'Paper';
+        case 2: return 'Scissors';
     }
 }
 
-function getHumanChoice() {
-    return prompt("Rock, paper or scissors?").toLowerCase();
+function getPlayerChoice(btnId) {
+    switch (btnId) {
+        case "btnRock": return 'Rock';
+        case "btnPaper": return 'Paper';
+        case "btnScissors": return 'Scissors';
+    }
 }
 
-let humanScore = 0;
-let computerScore = 0;
+function hasWon(playerChoice1, playerChoice2) {
+    if (playerChoice1 == playerChoice2) {
+        return null;
+    }
+    switch (playerChoice1) {
+        case 'Rock': return playerChoice2 == 'Scissors';
+        case 'Scissors': return playerChoice2 == 'Paper';
+        case 'Paper': return playerChoice2 == 'Rock';
+        default: return false;
+    }
+}
 
-function playRound(humanChoice, computerChoice) {
-    console.log(`Player chooses '${humanChoice}'; computer chooses '${computerChoice}'.`);
-    const playerWon = hasWon(humanChoice, computerChoice);
-    if (playerWon) {
-        humanScore++;
-        console.log(`You win! ${humanChoice} beats ${computerChoice}.`);
-    } else if (playerWon === null) {
-        humanScore++;
+let playerScore;
+let computerScore;
+let round;
+
+const tableBody = document.querySelector("tbody");
+
+function playRound(event) {
+    if (playerScore >= 5 || computerScore >= 5) {
+        announceWinner();
+        return;
+    }
+
+    const playerChoice = getPlayerChoice(event.target.id);
+    const computerChoice = getComputerChoice();
+
+    const tableRow = document.createElement("tr");
+    tableBody.appendChild(tableRow);
+
+    const roundCell = document.createElement("th");
+    tableRow.appendChild(roundCell);
+    roundCell.textContent = `Round ${round}`;
+
+    const playerCell = document.createElement("td");
+    tableRow.appendChild(playerCell);
+    playerCell.textContent = playerChoice.toString();
+
+    const computerCell = document.createElement("td");
+    tableRow.appendChild(computerCell);
+    computerCell.textContent = computerChoice.toString();
+
+    const outcomeCell = document.createElement("td");
+    tableRow.appendChild(outcomeCell);
+
+    const won = hasWon(playerChoice, computerChoice);
+    if (won) {
+        outcomeCell.textContent = "Player";
+        playerScore++;
+    } else if (won == null) {
+        outcomeCell.textContent = "Tie";
+        playerScore++;
         computerScore++;
-        console.log(`Tie! Player and computer choose ${humanChoice}`);
     } else {
+        outcomeCell.textContent = "Computer";
         computerScore++;
-        console.log(`You lose!`);
     }
+
+    round++;
 }
 
-function hasWon(playerChoice, computerChoice) {
-    if (playerChoice == computerChoice) return null;
-    switch (playerChoice) {
-        case "rock":
-            return computerChoice == "scissors";
-        case "scissors":
-            return computerChoice == "paper";
-        case "paper":
-            return computerChoice == "rock";
-    }
-}
+function announceWinner() {
+    const tableBody = document.querySelector("tbody");
 
-function playGame() {
-    for (let i = 1; i <= MAX_ROUNDS; i++) {
-        const humanChoice = getHumanChoice();
-        const computerChoice = getComputerChoice();
-        
-        playRound(humanChoice, computerChoice);
-        console.log(`Round ${i} - Player: ${humanScore}  Computer: ${computerScore}`);
+    if (!tableBody.querySelector("#totalScore")) {
+        const tableRow = document.createElement("tr");
+        tableRow.id = "totalScore";
+        tableBody.appendChild(tableRow);
+
+        const roundCell = document.createElement("td");
+        roundCell.textContent = "Total Score";
+        tableRow.appendChild(roundCell);
+
+        const playerCell = document.createElement("td");
+        playerCell.textContent = playerScore.toString();
+        tableRow.appendChild(playerCell);
+
+        const computerCell = document.createElement("td");
+        computerCell.textContent = computerScore.toString();
+        tableRow.appendChild(computerCell);
+
+        let emptyCell = document.createElement("td");
+        tableRow.appendChild(emptyCell);
     }
 
-    if (humanScore > computerScore) {
-        console.log("You won the game!")
-    } else if (humanScore == computerScore) {
-        console.log("A tie!");
+    if (playerScore > computerScore) {
+        alert("Congratulations! You won.");
+    } else if (playerScore == computerScore) {
+        alert("A tie!");
     } else {
-        console.log("You lost the game!");
+        alert("Sorry. You lose!");
     }
 }
 
-playGame();
+function newGame() {
+    playerScore = 0;
+    computerScore = 0;
+    round = 1;
+
+    const tableBody = document.querySelector("table tbody");
+    tableBody.replaceChildren();
+}
+
+const gameBtns = document.querySelectorAll("#btnRock, #btnPaper, #btnScissors");
+const resetBtn = document.querySelector("[type='reset']");
+
+for (const gameBtn of gameBtns) {
+    gameBtn.addEventListener("click", playRound);
+}
+
+resetBtn.addEventListener("click", (event) => {
+    event.preventDefault();
+    newGame();
+});
+
+newGame();
